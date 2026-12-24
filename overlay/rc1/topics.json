@@ -1,0 +1,4 @@
+[
+  {"title":"焊点润湿","aliases":["润湿性"],"sample":"MQFIXTUREP03","docs":["N01","N02"],"description":"焊点润湿性检验，熔化的焊锡在母材焊盘表面能否浸润、铺展和流动，锡液覆盖接头边缘，焊料是否铺开。"},
+  {"title":"焊盘清洁度","aliases":["清洁度"],"sample":"MQFIXTUREP01","docs":["N03","N04"],"description":"焊盘清洁度检验，电路板表面清洗是否干净，助焊剂污染物残留、杂质和污渍是否超标。"}
+]

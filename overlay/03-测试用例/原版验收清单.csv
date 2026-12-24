@@ -1,0 +1,39 @@
+﻿编号,模块,操作或输入,原文预期
+T1,0. 平台层,`docker compose ps`,10 个服务 `Up`；postgres / gbrain / llama-embed / llama-rerank `healthy`
+T2,0. 平台层,`curl -s http://127.0.0.1:18081/health`,"`{""status"":true}`"
+T3,0. 平台层,`curl -s http://127.0.0.1:17334/health`,HTTP 200
+T4,0. 平台层,`docker exec mq-gbrain gbrain doctor`,`status` 为 `ok` / `warnings`，不是 `critical`
+T5,0. 平台层,"`docker exec mq-hermes-agent curl -s -H ""Authorization: Bearer $HERMES_API_SERVER_KEY"" http://127.0.0.1:18642/v1/models`",返回 `hermes-agent`
+T6,0. 平台层,浏览器打开 Open WebUI,标题为「连接材料综合专家系统」，图标为中性六边形，**不含任何客户/公司字样**
+A1,1. A 组 · 简单事实直答,`SAC305 的熔点是多少？`,< 30 s 返回；**无**「决策追踪」、无专家分派、无入库
+A2,1. A 组 · 简单事实直答,`什么是体积电阻率？`,同上，定义直答
+A3,1. A 组 · 简单事实直答,`hello`,秒级寒暄
+S1,2. S 组 · 检索优先,问一个已入库页面的精确主题,秒级返回；无专家分派；答案与页面一致
+S2,2. S 组 · 检索优先,问有 2–3 条相关页的主题,总工自行综合多条命中；无 think
+S3,2. S 组 · 检索优先,问弱相关主题,升级 query 后命中
+S4,2. S 组 · 检索优先,问跨多页的多跳问题,走 think，返回带引用的综合，耗时明显更长
+S5,2. S 组 · 检索优先,问全新主题,检索零命中 → 进入 B/C 分派，**不硬答**
+B1,3. B 组 · 单一专家,`助焊剂的化学活化机理是什么？`,仅分派 **1 位** chemistry-expert
+B2,3. B 组 · 单一专家,`SAC305 焊料的 IMC 形成机理`,分派 materials-expert
+B3,3. B 组 · 单一专家,观察子专家输出,不再重复检索（上下文已写明「已检索未命中」）
+C1,4. C 组 · 多专家 + QA,`BGA 焊点失效的化学机理与可靠性影响`,并行 4 位专家 → 全部返回后 QA 审查
+C2,4. C 组 · 多专家 + QA,观察顺序,4 专家 → qa，qa 不与专家并行
+C3,4. C 组 · 多专家 + QA,证据等级 ≥ B 的结论,答复末尾提示已入库；`gbrain list` 出现新页
+C4,4. C 组 · 多专家 + QA,答复末尾,含「🔍 决策追踪」表（类型/专家/检索/入库）
+E1,5. E 组 · 文档协同（kanban）,输入「写一份 SAC305 焊接工艺优化方案报告」,创建看板任务；多专家异步产出 Markdown
+E2,5. E 组 · 文档协同（kanban）,`docker exec mq-hermes-agent hermes kanban list`,有对应任务（状态随流程变化）
+E3,5. E 组 · 文档协同（kanban）,`docker exec mq-gbrain gbrain list --type analysis`,出现 `doc/<slug>` 页
+E4,5. E 组 · 文档协同（kanban）,再问该方案主题,检索命中该页
+F1,6. F 组 · 实体治理,输入「审核并整理知识库里的材料实体」,总工调用 gbrain MCP 列出候选、归一 slug、输出清单
+F2,6. F 组 · 实体治理,`gbrain list --type material`,slug 带前缀（如 `materials/`），无裸名
+NA1,7. NA 组 · 自动分类入库,n8n UI 执行 `mineru-batch`（或等 02:00）,执行记录 `success`
+NA2,7. NA 组 · 自动分类入库,`data/n8n/docs/pdf/output/`,出现同名 `.md`
+NA3,7. NA 组 · 自动分类入库,md frontmatter,`type` 为 `standard` 或 `media`（book/paper），并带 `doc_kind`
+NA4,7. NA 组 · 自动分类入库,`data/n8n/docs/pdf/save/<kind>/`,源 PDF 已归档
+NA5,7. NA 组 · 自动分类入库,`docker exec mq-gbrain gbrain list --limit 10`,出现新页
+NA6,7. NA 组 · 自动分类入库,问该文档主题,检索命中
+NB1,8. NB 组 · 人工分类,把 PDF 放到 `pdf/work/standards/` 后执行 `mineru-batch`,跳过 AI 分类，直接按 standard 入库
+NB2,8. NB 组 · 人工分类,源文件,处理后被归档，`work/` 队列排空
+NC1,9. NC 组 · 大文档,执行 `mineru-batch`,走大文件分支，生成 `output_large/<slug>/` 下的章节 md
+NC2,9. NC 组 · 大文档,gbrain,出现索引页 + 多个章节页，链接关系正确
+NC3,9. NC 组 · 大文档,`gbrain get <章节页>`,内容完整（未被截断）
