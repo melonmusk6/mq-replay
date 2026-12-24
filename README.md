@@ -1,6 +1,8 @@
 # MQ 单人组复现实验
 
-本仓库交付的是 RC1 和 RC2 的离线功能增量、五个开发角色的工作规则与测试。老师已有的 mq-2.2.1 和两组专家材料从外部读入。只需 Python 3.10 以上的标准库，已在 Windows Python 3.11 测试。运行时不用 API 密钥、联网或 GPU。
+本仓库交付的是 RC1 和 RC2 的离线功能增量、五个开发角色的工作规则与测试。老师已有的 mq-2.2.1 从外部读入。两组实验报告已放在 examples/reports 目录。只需 Python 3.10 以上的标准库，已在 Windows Python 3.11 测试。运行时不用 API 密钥、联网或 GPU。
+
+[下载完整离线包和示例结果](https://github.com/melonmusk6/mq-replay/releases/tag/v2.3.0-rc2)
 
 ## 新案例自动凝练
 
@@ -8,11 +10,11 @@
 
 ## 复现步骤
 
-解压课程原件，找到直接包含 docker-compose.yml 和 config 的目录。把随作业附上的「课程输入-两组公开专家报告.zip」放在本仓库旁。进入本仓库根目录执行以下命令，按实际位置调整两个输入路径。Windows 使用 python，Linux 可用 python3。
+解压课程原件，找到直接包含 docker-compose.yml 和 config 的目录。进入本仓库根目录执行以下命令，按实际位置调整原项目路径。Windows 使用 python，Linux 可用 python3。
 
 ```bash
 python -B -X utf8 tests/test_replay.py
-python -B -X utf8 replay.py --base "../mq-materials-expert-system-2.2.1" --reports "../课程输入-两组公开专家报告.zip" --out runs/first
+python -B -X utf8 replay.py --base "../mq-materials-expert-system-2.2.1" --reports "examples/reports" --out runs/first
 ```
 
 再次执行时换一个输出目录。若 Git 克隆改变了文本换行，校验按 LF 统一。原件可包含额外文件，只有清单列出的 71 个文件会被复制。若原件版本或报告内容不同，脚本会报告首个不一致的文件。请保留原始输入。
